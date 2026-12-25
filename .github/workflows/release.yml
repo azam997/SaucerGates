@@ -1,0 +1,43 @@
+# Pushing a tag like v0.2.0 builds the plugin from source and publishes it.
+# repo.json is attached to the release, so the custom repo link always points at the newest version.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      DALAMUD_HOME: ${{ github.workspace }}/.dalamud
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        run: |
+          curl -fsSL https://goatcorp.github.io/dalamud-distrib/latest.zip -o dalamud.zip
+          unzip -q dalamud.zip -d "$DALAMUD_HOME"
+
+      - name: Build
+        run: dotnet build SaucerGates -c Release -p:Version="${GITHUB_REF_NAME#v}"
+
+      - name: Write repo.json
+        run: |
+          jq --arg zip "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/latest.zip" '[. + {
+            DownloadLinkInstall: $zip,
+            DownloadLinkUpdate: $zip,
+            DownloadLinkTesting: $zip,
+            LastUpdate: (now | floor)
+          }]' SaucerGates/bin/Release/SaucerGates/SaucerGates.json | tee repo.json
+
+      - name: Publish release
+        run: gh release create "$GITHUB_REF_NAME" repo.json SaucerGates/bin/Release/SaucerGates/latest.zip --generate-notes

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.0.0.1</Version> <!-- Local builds only. Releases take their version from the git tag. -->
+    <Author>Anonymous</Author>
+    <Name>Saucer GATEs</Name>
+    <Punchline>Shows which Gold Saucer GATE is next.</Punchline>
+    <Description>Lists upcoming Gold Saucer GATEs, shows the next one in the server info bar, and can alert you before the ones you pick.
+GATE algorithm and weights by rooroodev (https://github.com/rooroodev/ffxivgateschedule).</Description>
+    <Tags>gold saucer;gate;timer;mgp</Tags>
+  </PropertyGroup>
+</Project>
